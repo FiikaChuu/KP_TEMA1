@@ -120,13 +120,13 @@ function sman1_active_top_nav( $slug ) {
 }
 
 /**
- * Render the T02 Dark Oceanic Inner Page Hero with breadcrumb & contextual sub-nav.
+ * Render the T02 Dark Oceanic Inner Page Hero with breadcrumb & optional child back-pill.
  *
  * @param array $args {
  *   @type string $title      Main H1 heading.
  *   @type string $subtitle   Short subtitle line.
  *   @type string $group      'profil' | 'unit' | 'lainnya' | 'standalone' | 'child'.
- *   @type string $active     Current slug for active sub-nav tab.
+ *   @type string $active     Current slug.
  *   @type array  $breadcrumb Array of ['label' => ..., 'url' => optional].
  *   @type string $back_label Optional back pill text (for 'child' group).
  *   @type string $back_url   Optional back pill URL (for 'child' group).
@@ -136,12 +136,10 @@ function sman1_render_inner_hero( $args = array() ) {
 	$title      = isset( $args['title'] ) ? $args['title'] : '';
 	$subtitle   = isset( $args['subtitle'] ) ? $args['subtitle'] : '';
 	$group      = isset( $args['group'] ) ? $args['group'] : 'standalone';
-	$active     = isset( $args['active'] ) ? $args['active'] : sman1_current_slug();
 	$breadcrumb = isset( $args['breadcrumb'] ) ? $args['breadcrumb'] : array(
 		array( 'label' => 'Beranda', 'url' => '/' ),
 		array( 'label' => $title ),
 	);
-	$groups = sman1_subnav_groups();
 	?>
 	<section class="ws-inner-hero">
 		<div class="ws-container">
@@ -163,16 +161,7 @@ function sman1_render_inner_hero( $args = array() ) {
 				<p class="ws-inner-sub"><?php echo esc_html( $subtitle ); ?></p>
 			<?php endif; ?>
 
-			<?php if ( isset( $groups[ $group ] ) ) : ?>
-				<nav class="ws-subnav" aria-label="Navigasi Seksi">
-					<?php foreach ( $groups[ $group ] as $tab ) : ?>
-						<?php $is_act = ( $tab['slug'] === $active ); ?>
-						<a href="<?php echo sman1_url( $tab['url'] ); ?>" class="ws-subnav-tab<?php echo $is_act ? ' is-active' : ''; ?>"<?php echo $is_act ? ' aria-current="page"' : ''; ?>>
-							<?php echo esc_html( $tab['label'] ); ?>
-						</a>
-					<?php endforeach; ?>
-				</nav>
-			<?php elseif ( $group === 'child' && ! empty( $args['back_url'] ) ) : ?>
+			<?php if ( $group === 'child' && ! empty( $args['back_url'] ) ) : ?>
 				<a href="<?php echo sman1_url( $args['back_url'] ); ?>" class="ws-back-pill">
 					<?php echo esc_html( ! empty( $args['back_label'] ) ? $args['back_label'] : '← Kembali' ); ?>
 				</a>

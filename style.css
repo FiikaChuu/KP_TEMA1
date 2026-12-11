@@ -484,8 +484,10 @@ ul, ol {
   padding: 8px;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
-  transition: opacity 180ms var(--ease), transform 180ms var(--ease), visibility 180ms;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.985);
+  transform-origin: top left;
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease), visibility 0s linear 200ms;
   z-index: 950;
 }
 
@@ -503,7 +505,9 @@ ul, ol {
 .ws-nav-item.is-open > .ws-dropdown {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition: opacity 220ms var(--ease), transform 220ms var(--ease), visibility 0s linear 0s;
 }
 
 .ws-dropdown-link {
@@ -616,12 +620,15 @@ ul, ol {
   z-index: 1090;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 240ms var(--ease), visibility 240ms;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease), visibility 0s linear 260ms;
 }
 
 .ws-drawer-backdrop.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transition: opacity 260ms var(--ease), visibility 0s linear 0s;
 }
 
 .ws-drawer {
@@ -1644,11 +1651,11 @@ ul, ol {
 }
 
 /* ==========================================================================
-   12. DARK OCEANIC INNER PAGE HERO & CONTEXTUAL SUB-NAV (T02)
+   12. DARK OCEANIC INNER PAGE HERO (T02)
    ========================================================================== */
 .ws-inner-hero {
   background-color: var(--bg-dark);
-  padding: 36px var(--gutter) 40px;
+  padding: 36px var(--gutter) 38px;
   color: #ffffff;
   position: relative;
 }
@@ -1694,42 +1701,6 @@ ul, ol {
   color: #cbd5e1;
   max-width: 780px;
   line-height: 1.55;
-}
-
-.ws-subnav {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 22px;
-}
-
-.ws-subnav-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 16px;
-  border-radius: var(--r-pill);
-  background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: #e2e8f0;
-  font-family: var(--font-heading);
-  font-weight: 600;
-  font-size: 12.5px;
-  white-space: nowrap;
-}
-
-.ws-subnav-tab:hover {
-  background-color: var(--bg-dark-elevated);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #ffffff;
-}
-
-.ws-subnav-tab.is-active {
-  background-color: var(--brand-accent);
-  border-color: var(--brand-accent);
-  color: var(--bg-dark);
-  font-weight: 700;
 }
 
 .ws-back-pill {
@@ -2381,6 +2352,12 @@ textarea.ws-form-control {
   border-radius: var(--r-card);
   border: 1px solid var(--border-subtle);
   margin-bottom: 14px;
+  transition: opacity 180ms var(--ease);
+}
+
+.ws-detail-main-img.is-swapping,
+.ws-lightbox-img.is-swapping {
+  opacity: 0.15;
 }
 
 .ws-detail-thumbs {
@@ -2544,12 +2521,15 @@ textarea.ws-form-control {
   padding: 20px;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 220ms var(--ease), visibility 220ms;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease), visibility 0s linear 240ms;
 }
 
 .ws-modal.is-open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+  transition: opacity 240ms var(--ease), visibility 0s linear 0s;
 }
 
 .ws-modal-dialog {
@@ -2561,12 +2541,14 @@ textarea.ws-form-control {
   overflow: hidden;
   color: #ffffff;
   box-shadow: var(--shadow-lg);
-  transform: scale(0.96);
-  transition: transform 220ms var(--ease);
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 240ms var(--ease), transform 260ms var(--ease);
 }
 
 .ws-modal.is-open .ws-modal-dialog {
-  transform: scale(1);
+  opacity: 1;
+  transform: translateY(0) scale(1);
 }
 
 .ws-modal-head {
@@ -2605,6 +2587,7 @@ textarea.ws-form-control {
   object-fit: cover;
   border-radius: 12px;
   margin-bottom: 14px;
+  transition: opacity 180ms var(--ease);
 }
 
 .ws-lightbox-nav {
@@ -2709,12 +2692,60 @@ textarea.ws-form-control {
 }
 
 /* ==========================================================================
-   19. SCROLL REVEAL & MOTION
+   19. PAGE CROSS-FADE, FILTER ANIMATIONS & SCROLL REVEAL MOTION
    ========================================================================== */
+@view-transition {
+  navigation: auto;
+}
+
+@keyframes wsViewFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes wsViewFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes wsPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+::view-transition-old(root) {
+  animation: wsViewFadeOut 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: wsViewFadeIn 260ms var(--ease) both;
+}
+
+#main-content > section:first-child,
+.ws-inner-hero .ws-container {
+  animation: wsPageEnter 320ms var(--ease) both;
+}
+
+[data-cat] {
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+[data-cat].is-filter-hiding {
+  opacity: 0 !important;
+  transform: translateY(6px) scale(0.98) !important;
+  pointer-events: none;
+}
+
 .reveal-up {
   opacity: 0;
   transform: translateY(14px);
-  transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+  transition: opacity 460ms var(--ease), transform 460ms var(--ease);
 }
 
 .reveal-up.is-visible {
@@ -2724,6 +2755,10 @@ textarea.ws-form-control {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+  #main-content > section:first-child,
+  .ws-inner-hero .ws-container { animation: none !important; }
   .reveal-up { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
@@ -2961,7 +2996,6 @@ textarea.ws-form-control {
   .ws-bottom-bar,
   .ws-drawer,
   .ws-drawer-backdrop,
-  .ws-subnav,
   .ws-back-pill,
   .ws-footer,
   .ws-btn-print-hide {
